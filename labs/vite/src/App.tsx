@@ -6,6 +6,7 @@ import { TarjetaHeroe } from "./TarjetaHeroe";
 import { catalogoInvalido } from "./fixtures/catalogoInvalido";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({
@@ -16,9 +17,9 @@ export function App() {
   const [busqueda, setBusqueda] = useState("");
   const [equipo, setEquipo] = useState<Heroe[]>([]);
 
-  const reclutar = (heroe: Heroe) => {
+  const manejarReclutar = (heroe: Heroe) => {
     setSeleccionado(heroe);
-    setEquipo(actual => actual.some(h => h.id === heroe.id) ? actual : [...actual, heroe]);
+    setEquipo(actual => reclutar(actual, heroe));
   };
 
   const resumen = resumirEquipo(equipo);
@@ -81,13 +82,14 @@ export function App() {
       </label>
       <p>Héroe seleccionado: {seleccionado ? seleccionado.nombre : "ninguno"}</p>
       <section>
-        <h3>Mi equipo ({equipo.length})</h3>
-        <p>Coste total: {resumen.coste} créditos · Potencia: {resumen.potencia}</p>
+        <h3>Mi equipo ({equipo.length}/4)</h3>
+        <p>Coste total: {sumarCreditos(...equipo.map(h => h.coste))} créditos · Potencia: {resumen.potencia}</p>
         <p>Roles: {resumen.roles.length > 0 ? resumen.roles.join(", ") : "ninguno"}</p>
-      </section>
+        {equipo.length === 4 && <p>Equipo completo: no puedes reclutar más héroes.</p>}
+      </section>          
       <div className="catalogo">
         {filtrarHeroes(carga.datos, busqueda).map(heroe => (
-          <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={reclutar} />
+          <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={manejarReclutar} />
         ))}
       </div>
       {filtrarHeroes(carga.datos, busqueda).length === 0 && <p>No hay héroes con ese nombre.</p>}
