@@ -4,6 +4,7 @@ import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo } from "./validarCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { catalogoInvalido } from "./fixtures/catalogoInvalido";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({
@@ -11,6 +12,8 @@ export function App() {
   });
   const [intento, setIntento] = useState(0);
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
+  const [busqueda, setBusqueda] = useState("");
+
 
   useEffect(() => {
     if (new URLSearchParams(location.search).get("fixture") === "invalido") {
@@ -62,23 +65,20 @@ export function App() {
           <button onClick={() => setIntento((n) => n + 1)}>Reintentar</button>
         </div>
       )}
-      {carga.estado === "listo" && (
-        <>
-          <h2>{carga.datos.length} héroes disponibles</h2>
-          <p>
-            Héroe seleccionado: {seleccionado ? seleccionado.nombre : "ninguno"}
-          </p>
-          <div className="catalogo">
-            {carga.datos.map((heroe) => (
-              <TarjetaHeroe
-                key={heroe.id}
-                heroe={heroe}
-                onReclutar={setSeleccionado}
-              />
-            ))}
-          </div>
-        </>
-      )}
+    {carga.estado === "listo" && <>
+      <h2>{carga.datos.length} héroes disponibles</h2>
+      <label>
+        Buscar héroe{" "}
+        <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Ej.: Bruma" />
+      </label>
+      <p>Héroe seleccionado: {seleccionado ? seleccionado.nombre : "ninguno"}</p>
+      <div className="catalogo">
+        {filtrarHeroes(carga.datos, busqueda).map(heroe => (
+          <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={setSeleccionado} />
+        ))}
+      </div>
+      {filtrarHeroes(carga.datos, busqueda).length === 0 && <p>No hay héroes con ese nombre.</p>}
+    </>}
     </main>
   );
 }
