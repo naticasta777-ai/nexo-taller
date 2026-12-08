@@ -8,6 +8,7 @@ import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
+import { cargarJSON } from "../../../packages/dominio/cargar";
 
 export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({
@@ -27,7 +28,7 @@ export function App() {
 
   const resumen = resumirEquipo(equipo);
 
-  useEffect(() => {
+useEffect(() => {
     if (new URLSearchParams(location.search).get("fixture") === "invalido") {
       try {
         setCarga({ estado: "listo", datos: validarCatalogo(catalogoInvalido) });
@@ -39,27 +40,28 @@ export function App() {
       }
       return;
     }
+
     const controller = new AbortController();
-    setCarga({ estado: "cargando" });
-    fetch(
+    const url =
       (import.meta.env.VITE_API_URL ||
-        "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
-      { signal: controller.signal },
-    )
-      .then((r) => {
-        if (!r.ok) throw new Error("No pudimos cargar los héroes");
-        return r.json();
-      })
-      .then((datos: unknown) =>
-        setCarga({ estado: "listo", datos: validarCatalogo(datos) }),
-      )
-      .catch((e) => {
-        if (!controller.signal.aborted)
+        "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
+
+    const cargar = async () => {
+      setCarga({ estado: "cargando" });
+      try {
+        const datos = await cargarJSON<unknown>(url, controller.signal);
+        setCarga({ estado: "listo", datos: validarCatalogo(datos) });
+      } catch (e) {
+        if (!controller.signal.aborted) {
           setCarga({
             estado: "error",
             mensaje: e instanceof Error ? e.message : String(e),
           });
-      });
+        }
+      }
+    };
+
+    cargar();
     return () => controller.abort();
   }, [intento]);
 
