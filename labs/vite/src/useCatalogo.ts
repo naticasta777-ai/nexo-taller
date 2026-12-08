@@ -22,8 +22,8 @@ export function useCatalogo(url: string) {
     const controller = new AbortController();
     setCarga({ estado: "cargando" });
     cargarJSON<unknown>(url, controller.signal)
-      .then(datos => setCarga({ estado: "listo", datos: validarCatalogo(datos) }))
-      .catch(e => {
+      .then((datos) => setCarga({ estado: "listo", datos: validarCatalogo(datos) }))
+      .catch((e) => {
         if (!controller.signal.aborted) {
           setCarga({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
         }
@@ -31,6 +31,6 @@ export function useCatalogo(url: string) {
     return () => controller.abort();
   }, [url, intento]);
 
-  const reintentar = () => setIntento(n => n + 1);
+  const reintentar = () => setIntento((n) => n + 1);
   return { carga, reintentar };
 }
