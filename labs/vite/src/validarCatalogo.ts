@@ -10,13 +10,15 @@ const HeroeSchema: z.ZodType<Heroe> = z.object({
   fuerza: z.number(),
   inteligencia: z.number(),
   velocidad: z.number(),
-  arte: z.object({
-    retrato: z.string(),
-    columnas: z.number(),
-    filas: z.number(),
-    columna: z.number(),
-    fila: z.number(),
-  }).optional(),
+  arte: z
+    .object({
+      retrato: z.string(),
+      columnas: z.number(),
+      filas: z.number(),
+      columna: z.number(),
+      fila: z.number(),
+    })
+    .optional(),
 });
 
 const CatalogoSchema = z.object({ heroes: z.array(HeroeSchema) });
